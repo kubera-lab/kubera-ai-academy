@@ -2,6 +2,9 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { t } from '../i18n/index.ts';
 import type { Lang } from '../content/types.ts';
 
+// The model sometimes answers with Markdown; show it as plain text (React escapes it, nothing is rendered as HTML).
+export const plain = (s: string): string => s.replace(/\*\*(.+?)\*\*/gs, '$1').replace(/__(.+?)__/gs, '$1').replace(/`+/g, '').replace(/^#{1,6}\s+/gm, '').replace(/^[ \t]*[*-][ \t]+/gm, '• ').trim();
+
 // Explains ideas only. It never sees the learner's answer, never grades, and nothing is stored: the
 // question is sent to /api/tutor (Workers AI, free daily quota) and the reply lives in this component only.
 const MAX = 1000;
@@ -38,7 +41,7 @@ export function TutorChat({ lessonId, lang }: { lessonId: string; lang: Lang }) 
       if (!r.ok) return setPhase('unavailable');
       const data = (await r.json()) as { reply?: string };
       if (!data.reply) return setPhase('unavailable');
-      setReply(data.reply);
+      setReply(plain(data.reply));
       setPhase('done');
     } catch {
       if (timedOut || !ctl.signal.aborted) setPhase('network'); // aborted by a newer question or unmount: stay quiet
