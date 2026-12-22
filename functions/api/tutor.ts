@@ -61,18 +61,16 @@ export const onRequestPost = async (ctx: { request: Request; env: Env }): Promis
   ].join(' ');
 
   const messages = [{ role: 'system', content: system }, { role: 'user', content: question }];
-  const errors: string[] = [];
   for (const model of MODELS) {
     try {
       const out = await env.AI.run(model, { messages, max_tokens: 300 });
       const reply = (out.response ?? '').trim();
       if (reply) return json({ reply, model });
-      errors.push(`${model}: empty`);
-    } catch (e) {
-      errors.push(`${model}: ${String((e as Error)?.message ?? e).slice(0, 120)}`);
+    } catch {
+      /* try the next model */
     }
   }
-  return json({ error: 'unavailable', detail: errors }, 503);
+  return json({ error: 'unavailable' }, 503);
 };
 
 export const onRequestGet = async (ctx: { env: Env }): Promise<Response> =>
