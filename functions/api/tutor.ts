@@ -62,8 +62,8 @@ export const onRequestPost = async (ctx: { request: Request; env: Env }): Promis
     const reply = (out.response ?? '').trim();
     if (!reply) return json({ error: 'unavailable' }, 503);
     return json({ reply, model: MODEL });
-  } catch {
-    return json({ error: 'unavailable' }, 503);
+  } catch (e) {
+    return json({ error: 'unavailable', detail: String((e as Error)?.message ?? e).slice(0, 300) }, 503);
   }
 };
 
