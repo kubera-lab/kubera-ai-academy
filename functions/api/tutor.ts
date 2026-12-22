@@ -10,7 +10,13 @@ interface TutorRequest { lessonId?: unknown; question?: unknown; lang?: unknown 
 interface AiBinding { run(model: string, input: unknown): Promise<{ response?: string }> }
 interface Env { AI?: AiBinding }
 
-const MODEL = '@cf/meta/llama-3.1-8b-instruct';
+// Tried in order: Workers AI retires models over time, so one deprecated model must not break the tutor.
+const MODELS = [
+  '@cf/meta/llama-4-scout-17b-16e-instruct',
+  '@cf/mistralai/mistral-small-3.1-24b-instruct',
+  '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+  '@cf/meta/llama-3.1-8b-instruct-fp8-fast',
+];
 const LIMIT = 10;            // requests per IP per window (per Cloudflare location)
 const WINDOW_SECONDS = 600;
 
@@ -54,18 +60,20 @@ export const onRequestPost = async (ctx: { request: Request; env: Env }): Promis
     `Lesson id: ${body.lessonId.slice(0, 64)}.`,
   ].join(' ');
 
-  try {
-    const out = await env.AI.run(MODEL, {
-      messages: [{ role: 'system', content: system }, { role: 'user', content: question }],
-      max_tokens: 300,
-    });
-    const reply = (out.response ?? '').trim();
-    if (!reply) return json({ error: 'unavailable' }, 503);
-    return json({ reply, model: MODEL });
-  } catch (e) {
-    return json({ error: 'unavailable', detail: String((e as Error)?.message ?? e).slice(0, 300) }, 503);
+  const messages = [{ role: 'system', content: system }, { role: 'user', content: question }];
+  const errors: string[] = [];
+  for (const model of MODELS) {
+    try {
+      const out = await env.AI.run(model, { messages, max_tokens: 300 });
+      const reply = (out.response ?? '').trim();
+      if (reply) return json({ reply, model });
+      errors.push(`${model}: empty`);
+    } catch (e) {
+      errors.push(`${model}: ${String((e as Error)?.message ?? e).slice(0, 120)}`);
+    }
   }
+  return json({ error: 'unavailable', detail: errors }, 503);
 };
 
 export const onRequestGet = async (ctx: { env: Env }): Promise<Response> =>
-  json({ connected: Boolean(ctx.env.AI), model: ctx.env.AI ? MODEL : undefined });
+  json({ connected: Boolean(ctx.env.AI) });
