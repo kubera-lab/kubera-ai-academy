@@ -6,6 +6,7 @@ import { REGISTER, SRC } from './content/sources.ts';
 import { tx, type Course, type Lang } from './content/types.ts';
 import { ExerciseView, initialAnswer } from './ui/exercises.tsx';
 import { CopyButton, Status } from './ui/parts.tsx';
+import { TutorChat } from './ui/TutorChat.tsx';
 import { LegacyCourse, ModulePage, ProjectPage, knowledge, moduleDone, mods, type SetState } from './pages/Legacy.tsx';
 import { buildPortfolio, courseSummaries } from './engine/portfolio.ts';
 import type { ModuleId } from './data/course.ts';
@@ -240,6 +241,7 @@ function LessonPage({ id, state, setState }: { id: string; state: AppState; setS
         />
         <p className="small muted">{t('lesson.attempts', { n: progress.attempts })}</p>
       </section>
+      <TutorChat lessonId={id} lang={lang} />
       <section className="card subtle">
         <h2>{t('lesson.sources')}</h2>
         <ul className="sources">
@@ -297,7 +299,7 @@ function About({ lang }: { lang: Lang }) {
       <section className="card">
         <h2>{t('about.tutor')}</h2>
         <p>{t('about.tutorText')}</p>
-        <Status ok={null} text={t('about.tutorStatus')} />
+        <Status ok={true} text={t('about.tutorStatus')} />
       </section>
       <section className="card">
         <h2>{t('about.sources')}</h2>

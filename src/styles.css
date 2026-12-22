@@ -205,3 +205,9 @@ input[type='search'], .field input { width: 100%; }
   .results { font-size: 0.85em; }
   .order li { flex-direction: column; align-items: stretch; }
 }
+
+/* AI tutor box (lessons) */
+.tutor textarea { width: 100%; }
+.tutor-reply { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 4px 16px; margin-top: 14px; }
+.tutor .row { align-items: center; }
+.tutor-note { background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); border-radius: 10px; padding: 10px 14px; margin: 14px 0 0; font-size: 15px; }
