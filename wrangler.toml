@@ -1,0 +1,7 @@
+name = "kubera-ai-academy"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "./dist"
+
+# Workers AI (free plan: daily quota, errors out instead of billing when exceeded).
+[ai]
+binding = "AI"
