@@ -28,7 +28,7 @@ export function TutorChat({ lessonId, lang }: { lessonId: string; lang: Lang }) 
     setPhase('loading');
     setReply('');
     let timedOut = false;
-    const timer = setTimeout(() => { timedOut = true; ctl.abort(); }, 45000);
+    const timer = setTimeout(() => { timedOut = true; ctl.abort(); }, 60000);
     try {
       const r = await fetch('/api/tutor', {
         method: 'POST',

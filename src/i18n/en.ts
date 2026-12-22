@@ -331,7 +331,7 @@ export const en: Record<string, string> = {
   'tutor.label': 'Your question about this lesson',
   'tutor.placeholder': 'For example: why do we need a JOIN?',
   'tutor.ask': 'Ask',
-  'tutor.loading': 'Thinking…',
+  'tutor.loading': 'Thinking… (up to 20 seconds)',
   'tutor.reply': 'Tutor',
   'tutor.disclaimer': 'An AI can be wrong. Check important facts in the lesson sources. Your result is decided only by the automatic tests.',
   'tutor.rate': 'Too many questions for now. Please wait about 10 minutes and try again.',
