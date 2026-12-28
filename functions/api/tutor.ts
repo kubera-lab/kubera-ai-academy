@@ -41,7 +41,15 @@ async function overLimit(request: Request): Promise<boolean> {
 export const onRequestPost = async (ctx: { request: Request; env: Env }): Promise<Response> => {
   const { request, env } = ctx;
   const origin = request.headers.get('origin');
-  if (origin && new URL(origin).host !== new URL(request.url).host) return json({ error: 'bad_request' }, 400);
+  try {
+    if (origin !== null) {
+      const parsed = new URL(origin);
+      // An Origin is a serialized scheme/host/port, never a path or credentials.
+      if (origin !== parsed.origin || parsed.origin !== new URL(request.url).origin) return json({ error: 'bad_request' }, 400);
+    }
+  } catch {
+    return json({ error: 'bad_request' }, 400);
+  }
 
   let body: TutorRequest = {};
   try { body = (await request.json()) as TutorRequest; } catch { /* ignore */ }
