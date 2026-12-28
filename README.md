@@ -2,6 +2,12 @@
 
 Free, self-paced AI courses for adult beginners. Every lesson ends with a task that is **checked automatically by fixed rules** — real SQL runs in the browser, real JavaScript runs against hidden tests. No learner account is required. Lab grading runs independently of AI; an optional tutor uses Cloudflare Workers AI.
 
+![KUBERA AI Academy home page](docs/screenshots/ai-academy-home.png)
+
+![Course catalogue with progress](docs/screenshots/ai-academy-lesson.png)
+
+Live: https://kubera-ai-academy.pages.dev
+
 **Principle:** LEARN → BUILD → TEST → VERIFY → PORTFOLIO.
 
 ## What is in v1.0
@@ -25,7 +31,7 @@ Platform features: course catalogue, interactive lessons, labs, knowledge checks
 
 - Multiple choice and labelling: fixed answer keys. The explanation for a wrong answer appears after the second attempt, so guessing is not rewarded.
 - Written evidence: must be a real sentence (6+ words, real words, not repeated) that names the compared field or the risk.
-- JavaScript labs: code runs for real against visible and hidden tests, in a Web Worker inside a disposable sandboxed iframe. The iframe has an opaque origin, so learner code cannot reach the page or the site's storage, and its own Content Security Policy (`default-src 'none'`) makes the browser block network requests. Each run stops after 2 seconds. `npm run e2e:isolation` checks this on the production build: 12 of 12 checks passed in [CI on 28 December 2026](https://github.com/kubera-lab/kubera-ai-academy/actions/runs/52305439729).
+- JavaScript labs: code runs for real against visible and hidden tests, with a 2-second limit. Each run starts a disposable sandboxed iframe with an opaque origin (no site cookies or storage) and a strict Content-Security-Policy (`default-src 'none'`, `connect-src 'none'`). Inside it a blob: Web Worker inherits that policy, and `lockDownWorkerScope()` also removes network and storage APIs (defence in depth). The frame and its worker are discarded after every run, including endless loops. `npm run e2e:isolation` checks this in a real browser (12 of 12 checks passed on 28 December 2026).
 - SQL labs: queries run in SQLite compiled to WebAssembly ([sql.js](https://github.com/sql-js/sql.js), MIT) on a visible and a hidden dataset; hard-coded answers fail. Only one read query (SELECT/WITH) is allowed.
 - A pass belongs to the exact answer and content version that were graded. Editing passed work removes the pass until it is checked again.
 - Tasks that cannot be judged objectively are marked "needs human review" and are never counted as passed.
@@ -52,7 +58,7 @@ npx --yes tsx --test src/data/*.test.ts   # content and integration tests
 npm test                 # all unit + integration tests
 npm run build            # production build into dist/
 npx vite preview --port 4173 &  npm run e2e   # Playwright end-to-end tests against the build
-npm run e2e:isolation    # sandbox isolation checks against the build
+npm run e2e:isolation    # real-browser checks that learner code cannot reach the network or site storage
 ```
 
 ## Project structure
