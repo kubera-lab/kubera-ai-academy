@@ -46,7 +46,7 @@ The optional tutor is implemented by the Cloudflare Pages Function `functions/ap
 - A best-effort rate limit of 10 requests per IP per 10-minute window applies at each Cloudflare location (HTTP 429). Missing binding or unavailable models return HTTP 503; a configured binding does not guarantee a live model reply.
 - The tutor is separate from browser-based grading. Do not include sensitive or personal information in questions sent to the AI service.
 
-Production regression check on 28 December 2026: an invalid Origin returned HTTP 400 (not 500). [Verified CI and deployment](https://github.com/kubera-lab/kubera-ai-academy/actions/runs/52305439729).
+Production checks on 28 December 2026: a lesson question in English returned HTTP 200 with a reply from the first model in the list, and an invalid Origin returned HTTP 400 (not 500). [Verified CI and deployment](https://github.com/kubera-lab/kubera-ai-academy/actions/runs/52305439729).
 
 ## Run locally
 
