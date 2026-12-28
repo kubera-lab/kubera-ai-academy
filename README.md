@@ -2,6 +2,12 @@
 
 Free, self-paced AI courses for adult beginners. Every lesson ends with a task that is **checked automatically by fixed rules** — real SQL runs in the browser, real JavaScript runs against hidden tests. No learner account is required. Lab grading runs independently of AI; an optional tutor uses Cloudflare Workers AI.
 
+![KUBERA AI Academy home page](docs/screenshots/ai-academy-home.png)
+
+![Course catalogue with progress](docs/screenshots/ai-academy-lesson.png)
+
+Live: https://kubera-ai-academy.pages.dev
+
 **Principle:** LEARN → BUILD → TEST → VERIFY → PORTFOLIO.
 
 ## What is in v1.0
