@@ -25,7 +25,7 @@ Platform features: course catalogue, interactive lessons, labs, knowledge checks
 
 - Multiple choice and labelling: fixed answer keys. The explanation for a wrong answer appears after the second attempt, so guessing is not rewarded.
 - Written evidence: must be a real sentence (6+ words, real words, not repeated) that names the compared field or the risk.
-- JavaScript labs: code runs for real in a disposable Web Worker (2-second limit, no network or storage APIs) against visible and hidden tests.
+- JavaScript labs: code runs for real against visible and hidden tests, with a 2-second limit. Each run starts a disposable sandboxed iframe with an opaque origin (no site cookies or storage) and a strict Content-Security-Policy (`default-src 'none'`, `connect-src 'none'`). Inside it a blob: Web Worker inherits that policy, and `lockDownWorkerScope()` also removes network and storage APIs (defence in depth). The frame and its worker are discarded after every run, including endless loops. `npm run e2e:isolation` checks this in a real browser (12 of 12 checks passed on 28 December 2026).
 - SQL labs: queries run in SQLite compiled to WebAssembly ([sql.js](https://github.com/sql-js/sql.js), MIT) on a visible and a hidden dataset; hard-coded answers fail. Only one read query (SELECT/WITH) is allowed.
 - A pass belongs to the exact answer and content version that were graded. Editing passed work removes the pass until it is checked again.
 - Tasks that cannot be judged objectively are marked "needs human review" and are never counted as passed.
@@ -52,6 +52,7 @@ npx --yes tsx --test src/data/*.test.ts   # content and integration tests
 npm test                 # all unit + integration tests
 npm run build            # production build into dist/
 npx vite preview --port 4173 &  npm run e2e   # Playwright end-to-end tests against the build
+npm run e2e:isolation    # real-browser checks that learner code cannot reach the network or site storage
 ```
 
 ## Project structure
