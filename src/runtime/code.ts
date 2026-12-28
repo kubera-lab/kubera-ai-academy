@@ -1,4 +1,4 @@
-// Sandbox design ported from kubera-claude-academy (PR #28/#29), MIT; see LICENSE.
+// Sandbox design ported from kubera-claude-academy (PR #28/#29, MIT, same owner).
 // Runs learner JavaScript for real, inside a disposable Web Worker with a time limit.
 // The worker has no access to the page, cookies or local storage, and is terminated after each run.
 // Network and storage isolation is enforced by the browser, not by the source-text check in grade.ts:

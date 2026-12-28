@@ -1,4 +1,4 @@
-// Sandbox design ported from kubera-claude-academy (PR #28/#29), MIT; see LICENSE.
+// Sandbox design ported from kubera-claude-academy (PR #28/#29, MIT, same owner).
 // Isolation check on the PRODUCTION build (dist/), through the real lesson UI, by watching which requests the
 // servers actually receive — not by looking for a CSP string. Needs `npm run build` first. Run: npm run e2e:isolation
 //

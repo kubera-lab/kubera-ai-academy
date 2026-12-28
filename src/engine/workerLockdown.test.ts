@@ -1,4 +1,4 @@
-// Sandbox design ported from kubera-claude-academy (PR #28/#29), MIT; see LICENSE.
+// Sandbox design ported from kubera-claude-academy (PR #28/#29, MIT, same owner).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BLOCKED_WORKER_GLOBALS, lockDownWorkerScope } from '../runtime/code.ts';
