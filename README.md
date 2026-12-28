@@ -25,7 +25,7 @@ Platform features: course catalogue, interactive lessons, labs, knowledge checks
 
 - Multiple choice and labelling: fixed answer keys. The explanation for a wrong answer appears after the second attempt, so guessing is not rewarded.
 - Written evidence: must be a real sentence (6+ words, real words, not repeated) that names the compared field or the risk.
-- JavaScript labs: code runs for real in a disposable Web Worker (2-second limit, no network or storage APIs) against visible and hidden tests.
+- JavaScript labs: code runs for real against visible and hidden tests, in a Web Worker inside a disposable sandboxed iframe. The iframe has an opaque origin, so learner code cannot reach the page or the site's storage, and its own Content Security Policy (`default-src 'none'`) makes the browser block network requests. Each run stops after 2 seconds. `npm run e2e:isolation` checks this on the production build: 12 of 12 checks passed in [CI on 28 December 2026](https://github.com/kubera-lab/kubera-ai-academy/actions/runs/52305439729).
 - SQL labs: queries run in SQLite compiled to WebAssembly ([sql.js](https://github.com/sql-js/sql.js), MIT) on a visible and a hidden dataset; hard-coded answers fail. Only one read query (SELECT/WITH) is allowed.
 - A pass belongs to the exact answer and content version that were graded. Editing passed work removes the pass until it is checked again.
 - Tasks that cannot be judged objectively are marked "needs human review" and are never counted as passed.
@@ -40,7 +40,7 @@ The optional tutor is implemented by the Cloudflare Pages Function `functions/ap
 - A best-effort rate limit of 10 requests per IP per 10-minute window applies at each Cloudflare location (HTTP 429). Missing binding or unavailable models return HTTP 503; a configured binding does not guarantee a live model reply.
 - The tutor is separate from browser-based grading. Do not include sensitive or personal information in questions sent to the AI service.
 
-Production regression check on 28 December 2026: an invalid Origin returned HTTP 400 (not 500). [Verified CI and deployment](https://github.com/kubera-lab/kubera-ai-academy/actions/runs/52305439729).
+Production checks on 28 December 2026: a lesson question in English returned HTTP 200 with a reply from the first model in the list, and an invalid Origin returned HTTP 400 (not 500). [Verified CI and deployment](https://github.com/kubera-lab/kubera-ai-academy/actions/runs/52305439729).
 
 ## Run locally
 
@@ -52,6 +52,7 @@ npx --yes tsx --test src/data/*.test.ts   # content and integration tests
 npm test                 # all unit + integration tests
 npm run build            # production build into dist/
 npx vite preview --port 4173 &  npm run e2e   # Playwright end-to-end tests against the build
+npm run e2e:isolation    # sandbox isolation checks against the build
 ```
 
 ## Project structure
