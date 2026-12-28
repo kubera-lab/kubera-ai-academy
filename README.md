@@ -1,6 +1,6 @@
 # KUBERA AI Academy
 
-Free, self-paced AI courses for adult beginners. Every lesson ends with a task that is **checked automatically by fixed rules** — real SQL runs in the browser, real JavaScript runs against hidden tests. No account, no paid AI service, no tracking.
+Free, self-paced AI courses for adult beginners. Every lesson ends with a task that is **checked automatically by fixed rules** — real SQL runs in the browser, real JavaScript runs against hidden tests. No learner account is required. Lab grading runs independently of AI; an optional tutor uses Cloudflare Workers AI.
 
 **Principle:** LEARN → BUILD → TEST → VERIFY → PORTFOLIO.
 
@@ -33,7 +33,14 @@ Platform features: course catalogue, interactive lessons, labs, knowledge checks
 
 ## AI tutor
 
-Not connected. `functions/api/tutor.ts` is a Cloudflare Pages Function that documents the future interface and returns `501 not_configured`. No API keys are stored in the browser and no fake AI replies are shown.
+The optional tutor is implemented by the Cloudflare Pages Function `functions/api/tutor.ts` using the configured Workers AI binding. It offers short explanations and hints in English or Russian; it does not grade exercises or change scores. The function tries fallback models if a model returns an error or no reply. No API key is stored in the browser.
+
+- `GET /api/tutor` reports whether the AI binding is configured.
+- `POST /api/tutor` accepts a lesson ID, question and language. Success returns a reply and model name; invalid input or malformed Origin returns HTTP 400.
+- A best-effort rate limit of 10 requests per IP per 10-minute window applies at each Cloudflare location (HTTP 429). Missing binding or unavailable models return HTTP 503; a configured binding does not guarantee a live model reply.
+- The tutor is separate from browser-based grading. Do not include sensitive or personal information in questions sent to the AI service.
+
+Production regression check on 28 December 2026: an invalid Origin returned HTTP 400 (not 500). [Verified CI and deployment](https://github.com/kubera-lab/kubera-ai-academy/actions/runs/52305439729).
 
 ## Run locally
 
@@ -57,7 +64,7 @@ src/ui/, src/pages/ React components
 src/i18n/           en.ts and ru.ts (a test fails if a Russian key is missing)
 src/data/           course 3 content, Russian text, and integration tests
 e2e/run.ts          Playwright walkthrough of every lesson, a11y (axe-core), mobile, keyboard, export
-functions/api/      tutor interface stub for Cloudflare Pages
+functions/api/      optional Workers AI tutor for Cloudflare Pages
 ```
 
 ## Sources
