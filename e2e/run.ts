@@ -211,6 +211,7 @@ async function answerLesson(p: Page, id: string, mode: 'right' | 'wrong'): Promi
   // ---------- keyboard only ----------
   const k = await ctx.newPage();
   await k.goto(BASE + '#home');
+  await k.locator('a.skip').waitFor({ state: 'attached' }); // the page must be rendered before the first Tab
   await k.keyboard.press('Tab');
   check('first Tab focuses the skip link', (await k.evaluate(() => document.activeElement?.className)) === 'skip');
   await k.goto(BASE + '#l/agents-1');
